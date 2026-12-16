@@ -10,7 +10,7 @@ Say *“remind me in 10 days to check the campaign”*.<br>
 In 10 days, when you open your agent, **it reminds you first thing.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-e08a66.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-1c1917.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.2.0-1c1917.svg)](.claude-plugin/plugin.json)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-d97757.svg)](#install)
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-Codex_·_Cursor_·_Copilot-8fc98a.svg)](#install)
 [![No dependencies](https://img.shields.io/badge/dependencies-none-9ab8e6.svg)](skills/later/scripts/later)
@@ -27,6 +27,7 @@ A phone reminder pops up at the wrong moment. Your agent's memory doesn't know d
 
 - ⏰ **Reminds you first thing** — when a reminder is due, your agent brings it up before anything else.
 - 📁 **One journal per project** — reminders for your shop never show up in your blog.
+- 🌐 **Or global** — a reminder that shows up in every project you open.
 - 🪶 **Free when nothing is due** — no tokens spent; only due reminders reach the agent.
 - 💡 **Remembers by topic** — mention the campaign while working, and the agent recalls the reminder early.
 - 💻 **Works on all your computers** — put the journal in your repo and commit it.
@@ -66,6 +67,7 @@ Just talk normally:
 | “Remind me next Monday to delete the old login page” | Saved for Monday |
 | “What reminders do we have?” | Shows the list |
 | “Move it to Friday” · “Done” | Changes the date · deletes it |
+| “Remind me globally on Dec 30 to post the launch” | 🌐 Shows in every project |
 | “Keep the reminders in the repo” | Creates `.later/journal` — commit it to share |
 
 The agent writes each reminder so it still makes sense weeks later:
@@ -87,7 +89,16 @@ The agent writes each reminder so it still makes sense weeks later:
 2    | 2026-12-16 | 2026-12-21 | snoozed | login    | Delete the old login page /login-old if nobody visits it
 ```
 
-**Where is it?** The first one found is used — nothing else is ever read:
+**Local or global?**
+
+| | Shows | Say |
+|---|---|---|
+| 📁 **Local** (default) | only in this project | “remind me in a week to…” |
+| 🌐 **Global** | in **every** project you open | “remind me **globally** on Dec 30 to…” |
+
+Global reminders live in `~/.later/global/journal` (ids `g1`, `g2`…).
+
+**Where is the project journal?** The first one found is used — nothing else is ever read:
 
 1. `$LATER_JOURNAL`, if you set it
 2. `.later/journal` inside your repo — commit it to share between computers or with your team
@@ -106,6 +117,7 @@ The agent writes each reminder so it still makes sense weeks later:
 
 ```text
 later add --due <when> [--tags a,b] <what>   add a reminder
+later add --global --due <when> <what>       add a reminder shown in every project
 later list [--due | --upcoming [days]]       show reminders, soonest first
 later done <id> [id...]                      delete finished reminders
 later snooze <id> <when>                     move to another date

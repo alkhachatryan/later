@@ -20,6 +20,7 @@ the script in this skill's folder: `sh <this skill dir>/scripts/later …`
 
 ```
 later add --due <when> [--tags a,b] <what>   # add; prints the id and resolved date
+later add --global --due <when> <what>       # global: shown in every project (ids g1, g2…)
 later list [--due | --upcoming [days]]       # soonest first
 later done <id> [id...]                      # removes the line (no history kept)
 later snooze <id> <when>                     # new due date, status → snoozed
@@ -44,6 +45,14 @@ later scan [dir]                             # due counts per project under dir
    on this again (`idx_jobs_old`, `outreach`). They trigger a one-time nudge if
    the topic comes up before the due date. Avoid generic words (`db`, `fix`).
 4. Run `later add …`, then confirm in one line: `#7 due 2026-12-23 — Check idx_jobs_old …`.
+
+## Local or global
+
+- **Local** (default): tied to this project; shown only when the agent runs here.
+- **Global** (`--global`): shown in every project. Use it when the user says
+  "global", "everywhere", "in any project", or the reminder isn't about this
+  project (personal tasks, launches, things across repos). If unclear, ask.
+  Global ids start with `g` (`later done g1`, `later snooze g1 friday`).
 
 ## When items are due
 

@@ -1,7 +1,7 @@
 {
   "name": "later",
   "displayName": "later — reminders for your AI agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reminders for your AI coding agent. Say \"remind me in 10 days to check the campaign\" and your agent reminds you first thing that day. One journal per project, no tokens when nothing is due.",
   "author": {
     "name": "alkhachatryan",

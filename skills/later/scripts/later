@@ -11,8 +11,10 @@
 #   1. $LATER_JOURNAL
 #   2. nearest .later/journal from the current dir up to the git root (or $HOME)
 #   3. $LATER_HOME/projects/<project-path-slug>/journal   (LATER_HOME=~/.later)
+# Plus one global journal, shown in every project (ids g1, g2…):
+#   $LATER_GLOBAL_JOURNAL, default $LATER_HOME/global/journal
 
-LATER_VERSION=0.1.0
+LATER_VERSION=0.2.0
 LATER_HOME=${LATER_HOME:-$HOME/.later}
 
 die() { printf 'later: %s\n' "$*" >&2; exit 1; }
@@ -75,6 +77,20 @@ locate() {
 
 journal() { locate | cut -f1; }
 
+global_journal() { printf '%s\n' "${LATER_GLOBAL_JOURNAL:-$LATER_HOME/global/journal}"; }
+
+# project rows + global rows (ids prefixed "g"); global skipped if it is the same file
+all_rows() {
+  rows
+  g=$(global_journal); [ -f "$g" ] && [ "$g" != "$(journal)" ] || return 0
+  LATER_JOURNAL=$g rows | awk -F'\t' -v OFS='\t' '{ $1="g" $1; print }'
+}
+
+# run a command against the global journal when the first id is gN
+on_journal_for() {
+  case "$1" in g[0-9]*) LATER_JOURNAL=$(global_journal); export LATER_JOURNAL ;; esac
+}
+
 HEADER='# later journal — id | created | due | status | tags | what   (https://github.com/alkhachatryan/later)'
 
 ensure_journal() {
@@ -99,10 +115,11 @@ rows() {
 
 fmt() { awk -F'\t' -v t="$(today)" '{
   flag = ($3<t) ? "overdue" : ($3==t ? "due today" : "")
+  g = ($1 ~ /^g/) ? "  🌐 global" : ""
   s = ($4=="snoozed") ? " (snoozed)" : ""
-  printf "#%s  due %s%s%s  %s%s\n", $1, $3, (flag?" — " flag:""), s, $6, ($5!=""?"  [" $5 "]":"") }'; }
+  printf "#%s  due %s%s%s%s  %s%s\n", $1, $3, (flag?" — " flag:""), s, g, $6, ($5!=""?"  [" $5 "]":"") }'; }
 
-due_rows() { rows | awk -F'\t' -v t="$(today)" '$3<=t' | sort -t "$(printf '\t')" -k3,3 -k1,1n; }
+due_rows() { all_rows | awk -F'\t' -v t="$(today)" '$3<=t' | sort -t "$(printf '\t')" -k3,3 -k1,1n; }
 
 # ---------- JSON helpers (output only) ----------
 json_str() { awk 'BEGIN{ORS=""} { gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/\t/,"\\t"); gsub(/\r/,"")
@@ -110,9 +127,10 @@ json_str() { awk 'BEGIN{ORS=""} { gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/\t/
 
 # ---------- commands ----------
 cmd_add() {
-  due=""; tags=""; what=""
+  due=""; tags=""; what=""; pre=""
   while [ $# -gt 0 ]; do
     case "$1" in
+      --global|-g) LATER_JOURNAL=$(global_journal); export LATER_JOURNAL; pre=g; shift ;;
       --due|-d) due=$2; shift 2 ;;
       --tags|-t) tags=$2; shift 2 ;;
       --) shift; what="$*"; break ;;
@@ -127,12 +145,12 @@ cmd_add() {
   ensure_journal; j=$(journal)
   id=$(rows | awk -F'\t' 'BEGIN{m=0} $1+0>m{m=$1+0} END{print m+1}')
   printf '%s | %s | %s | open | %s | %s\n' "$id" "$(today)" "$d" "$tags" "$what" >> "$j"
-  printf 'later: #%s due %s — %s\n' "$id" "$d" "$what"
+  printf 'later: #%s%s due %s%s — %s\n' "$pre" "$id" "$d" "${pre:+ (global: shows in every project)}" "$what"
 }
 
 # rewrite journal: drop (mode=done) or re-date (mode=snooze) the given ids
 rewrite() {
-  mode=$1; newdue=$2; shift 2; ids=" $* "
+  mode=$1; newdue=$2; shift 2; ids=" $(printf '%s ' "$@" | sed 's/g//g')"
   j=$(journal); [ -f "$j" ] || die 'no journal here yet'
   tmp="$j.tmp.$$"
   awk -v mode="$mode" -v nd="$newdue" -v ids="$ids" '
@@ -148,24 +166,31 @@ rewrite() {
   END { split(ids,a," "); for (k in a) if (!(a[k] in hit)) print "later: no item #" a[k] > "/dev/stderr" }' "$j" > "$tmp" && mv "$tmp" "$j"
 }
 
-cmd_done() { [ $# -gt 0 ] || die 'usage: later done <id> [id...]'; rewrite done "" "$@"; printf 'later: removed #%s\n' "$*"; }
+cmd_done() {
+  [ $# -gt 0 ] || die 'usage: later done <id> [id...]'
+  p=""; g=""; for i in "$@"; do case "$i" in g*) g="$g $i" ;; *) p="$p $i" ;; esac; done
+  [ -n "$p" ] && rewrite done "" $p
+  [ -n "$g" ] && ( on_journal_for g1; rewrite done "" $g )
+  printf 'later: removed #%s\n' "$*"
+}
 
 cmd_snooze() {
   [ $# -ge 2 ] || die 'usage: later snooze <id> <when>'
   id=$1; shift; d=$(resolve_date "$*") || die "can't read date '$*'"
-  rewrite snooze "$d" "$id"; printf 'later: #%s snoozed to %s\n' "$id" "$d"
+  on_journal_for "$id"; rewrite snooze "$d" "$id"; printf 'later: #%s snoozed to %s\n' "$id" "$d"
 }
 
 cmd_list() {
   case "$1" in
     --due) due_rows | fmt ;;
     --upcoming) days=${2:-7}; lim=$(resolve_date "${days}d")
-      rows | awk -F'\t' -v l="$lim" '$3<=l' | sort -t "$(printf '\t')" -k3,3 -k1,1n | fmt ;;
-    *) rows | sort -t "$(printf '\t')" -k3,3 -k1,1n | fmt ;;
+      all_rows | awk -F'\t' -v l="$lim" '$3<=l' | sort -t "$(printf '\t')" -k3,3 -k1,1n | fmt ;;
+    --global) LATER_JOURNAL=$(global_journal) all_rows | sed 's/^/g/' | sort -t "$(printf '\t')" -k3,3 -k1,1n | fmt ;;
+    *) all_rows | sort -t "$(printf '\t')" -k3,3 -k1,1n | fmt ;;
   esac
 }
 
-cmd_where() { locate | awk -F'\t' '{ printf "%s   (%s)\n", $1, $2 }'; }
+cmd_where() { locate | awk -F'\t' '{ printf "%s   (%s)\n", $1, $2 }'; printf '%s   (global, shown in every project)\n' "$(global_journal)"; }
 
 cmd_init() {
   case "$1" in
@@ -237,7 +262,7 @@ $(printf '%s\n' "$due" | fmt)"
         if (c=="\"") break; o=o c; s=substr(s,2) }
       print o }' | tr 'A-Z' 'a-z')
     seen=" $(cat "$sd/$sid.nudged" 2>/dev/null | tr '\n' ' ') "
-    hits=$(rows | awk -F'\t' -v t="$t" '$5!="" && $3>t' | while IFS="$(printf '\t')" read -r id c d s tg w; do
+    hits=$(all_rows | awk -F'\t' -v t="$t" '$5!="" && $3>t' | while IFS="$(printf '\t')" read -r id c d s tg w; do
       case "$seen" in *" $id "*) continue ;; esac
       old=$IFS; IFS=,; for k in $tg; do IFS=$old
         [ -n "$k" ] || continue
@@ -267,9 +292,10 @@ $(printf '%s\n' "$hits" | fmt)"
 usage() { cat <<'EOF'
 later — reminders for your AI agent, one journal per project
 
-  later add --due <when> [--tags a,b] <what>   add a reminder
-  later list [--due | --upcoming [days]]       show reminders (soonest first)
-  later done <id> [id...]                      remove finished items
+  later add --due <when> [--tags a,b] [--global] <what>
+                                               add a reminder (--global: shows in every project)
+  later list [--due | --upcoming [days] | --global]   show reminders (soonest first)
+  later done <id> [id...]                      remove finished items (global ids: g1, g2…)
   later snooze <id> <when>                     move the due date
   later where                                  which journal is in use, and why
   later init [--repo]                          create journal (--repo: .later/journal in the repo, to commit/share)

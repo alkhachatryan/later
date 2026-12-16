@@ -38,7 +38,7 @@ has "keyed by git root" "$(L where)" "proj/journal"
 L add --due 1w --tags "idx_jobs_old, Jobs Index" "Check idx_jobs_old scans = 0 | then drop it" >/dev/null
 L add --due 2026-12-10 "Check outreach campaign results" >/dev/null
 L add --due today "Rotate key" >/dev/null
-J=$(L where | sed 's/   (.*//')
+J=$(L where | head -n1 | sed 's/   (.*//')
 eq "3 lines + header" "$(wc -l < "$J" | tr -d ' ')" 4
 has "pipe in text kept" "$(L list)" "scans = 0 | then drop it"
 has "tags lowercased" "$(cat "$J")" "idx_jobs_old,jobs index"
@@ -95,13 +95,28 @@ has "items moved" "$(L list)" "Drop old jobs index"
 [ -d "$LATER_HOME/projects/$(printf '%s' "$T/proj" | sed 's|[^A-Za-z0-9._]|-|g')" ] && bad "private dir removed" exists || ok
 
 # LATER_JOURNAL wins
-eq "env wins" "$(LATER_JOURNAL=$T/x.j L where)" "$T/x.j   (\$LATER_JOURNAL)"
+eq "env wins" "$(LATER_JOURNAL=$T/x.j L where | head -n1)" "$T/x.j   (\$LATER_JOURNAL)"
 
 # scan is explicit and covers both kinds
 cd "$T/other"; L add --due today "other thing" >/dev/null
 s=$(L scan "$T")
 has "scan repo" "$s" "$T/proj: 0 due, 3 open"
 has "scan private" "$s" "$T/other: 1 due, 1 open"
+
+# global reminders: visible from every project, ids g1…
+cd "$T/proj"
+has "add global" "$(L add --global --due 2026-12-30 --tags launch "Post later to HN")" "#g1 due 2026-12-30 (global"
+cd "$T/other"
+has "global listed elsewhere" "$(L list)" "#g1  due 2026-12-30  🌐 global  Post later to HN"
+out=$(echo '{"session_id":"g1s","source":"startup"}' | LATER_TODAY=2026-12-30 L hook session-start)
+has "global due banner in other project" "$out" "Post later to HN"
+has "global in list --global" "$(L list --global)" "#g1"
+has "global nudge" "$(echo '{"session_id":"g2s","prompt":"the launch plan"}' | L hook prompt)" "Post later to HN"
+L snooze g1 2027-01-05 >/dev/null
+has "global snooze" "$(L list)" "#g1  due 2027-01-05 (snoozed)  🌐 global"
+L done g1 >/dev/null
+hasnt "global done" "$(L list)" "Post later to HN"
+has "project item untouched" "$(L list)" "other thing"
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]
