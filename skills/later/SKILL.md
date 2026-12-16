@@ -6,7 +6,7 @@ license: MIT
 compatibility: Due items surface automatically via hooks in Claude Code and Codex; elsewhere run `later due` at session start.
 ---
 
-# later — follow-ups and agent reminders
+# later — reminders for your AI agent
 
 `later` keeps dated follow-ups in a per-project journal file, one line each. A
 session-start hook shows what is due; nothing is loaded when nothing is due.

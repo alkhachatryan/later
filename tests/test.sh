@@ -64,8 +64,8 @@ L done "$id" >/dev/null
 # session-start hook
 eq "nothing due -> silent" "$(echo '{}' | L hook session-start)" ""
 out=$(echo '{"session_id":"s1","source":"startup"}' | LATER_TODAY=2026-12-23 L hook session-start)
-has "banner" "$out" '"systemMessage":"📅 later: 2 due — Check outreach'
-has "context" "$out" '"additionalContext":"later: follow-ups due'
+has "banner" "$out" '"systemMessage":"⏰ later: 2 reminders due — Check outreach'
+has "context" "$out" '"additionalContext":"later: reminders due'
 has "event name" "$out" '"hookEventName":"SessionStart"'
 out=$(echo '{"session_id":"s2","source":"clear"}' | LATER_TODAY=2026-12-23 L hook session-start)
 hasnt "no banner after clear" "$out" systemMessage
@@ -75,13 +75,13 @@ command -v python3 >/dev/null && { printf '%s' "$out" | python3 -c 'import json,
 # prompt hook: day rollover once per session
 eq "same day silent" "$(echo '{"session_id":"s1","prompt":"hi"}' | LATER_TODAY=2026-12-23 L hook prompt)" ""
 out=$(echo '{"session_id":"s1","prompt":"hi"}' | LATER_TODAY=2026-12-24 L hook prompt)
-has "rollover fires" "$out" "follow-ups due"
+has "rollover fires" "$out" "reminders due"
 eq "rollover once" "$(echo '{"session_id":"s1","prompt":"hi"}' | LATER_TODAY=2026-12-24 L hook prompt)" ""
 
 # prompt hook: related-work nudge (not yet due)
 L add --due 2w --tags "jobs index" "Drop old jobs index" >/dev/null
 out=$(echo '{"session_id":"s3","cwd":"/x/jobs index","prompt":"let us add a Jobs Index \"now\""}' | L hook prompt)
-has "nudge" "$out" "touches pending follow-ups"
+has "nudge" "$out" "touches saved reminders"
 has "nudge item" "$out" "Drop old jobs index"
 eq "nudge once per session" "$(echo '{"session_id":"s3","prompt":"jobs index again"}' | L hook prompt)" ""
 eq "no false match on cwd" "$(echo '{"session_id":"s3","cwd":"/drop old jobs index","prompt":"hello"}' | L hook prompt)" ""

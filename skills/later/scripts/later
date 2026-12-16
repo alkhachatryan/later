@@ -1,5 +1,5 @@
 #!/bin/sh
-# later — follow-ups and agent reminders, one journal per project.
+# later — reminders for your AI agent, one journal per project.
 # POSIX sh + awk, no other dependencies.  https://github.com/alkhachatryan/later
 #
 # Journal line:  id | created | due | status | tags | what
@@ -219,8 +219,9 @@ cmd_hook() {
       first=$(printf '%s\n' "$due" | head -n1 | cut -f6)
       # banner only when the user starts/resumes; after /clear or compaction just re-brief the agent
       case "$src" in clear|compact) ;; *)
-        msg="📅 later: $n due — $first"; [ "$n" -gt 1 ] && msg="$msg (+$((n-1)) more)" ;; esac
-      ctx="later: follow-ups due for this project (journal: $(journal)).
+        r=reminder; [ "$n" -gt 1 ] && r=reminders
+        msg="⏰ later: $n $r due — $first"; [ "$n" -gt 1 ] && msg="$msg (+$((n-1)) more)" ;; esac
+      ctx="later: reminders due for this project (journal: $(journal)).
 Raise these with the user FIRST, before other work. For each, offer: do it now / snooze (later snooze <id> <when>) / done (later done <id>). Never mark done without the user's say-so.
 $(printf '%s\n' "$due" | fmt)"
     fi
@@ -247,7 +248,7 @@ $(printf '%s\n' "$due" | fmt)"
       printf '%s\n' "$hits" | cut -f1 >> "$sd/$sid.nudged"
       ctx="${ctx:+$ctx
 
-}later: the user's message touches pending follow-ups (not due yet). Mention briefly only if relevant to what they're doing:
+}later: the user's message touches saved reminders (not due yet). Mention briefly only if relevant to what they're doing:
 $(printf '%s\n' "$hits" | fmt)"
     fi
   fi
@@ -264,10 +265,10 @@ $(printf '%s\n' "$hits" | fmt)"
 }
 
 usage() { cat <<'EOF'
-later — follow-ups and agent reminders, one journal per project
+later — reminders for your AI agent, one journal per project
 
-  later add --due <when> [--tags a,b] <what>   add a follow-up
-  later list [--due | --upcoming [days]]       show follow-ups (soonest first)
+  later add --due <when> [--tags a,b] <what>   add a reminder
+  later list [--due | --upcoming [days]]       show reminders (soonest first)
   later done <id> [id...]                      remove finished items
   later snooze <id> <when>                     move the due date
   later where                                  which journal is in use, and why

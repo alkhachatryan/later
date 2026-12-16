@@ -1,8 +1,8 @@
 {
   "name": "later",
-  "displayName": "later — agent follow-ups & reminders",
+  "displayName": "later — reminders for your AI agent",
   "version": "0.1.0",
-  "description": "Follow-ups and agent reminders: tell your agent \"check X in 10 days\" and it reminds you when you next open it. One journal per project, zero tokens when nothing is due.",
+  "description": "Reminders for your AI coding agent. Say \"remind me in 10 days to check the campaign\" and your agent reminds you first thing that day. One journal per project, no tokens when nothing is due.",
   "author": {
     "name": "alkhachatryan",
     "url": "https://github.com/alkhachatryan"

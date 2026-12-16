@@ -1,12 +1,17 @@
 {
   "name": "later",
-  "owner": { "name": "alkhachatryan", "url": "https://github.com/alkhachatryan" },
-  "metadata": { "description": "later — follow-ups and agent reminders for Claude Code" },
+  "owner": {
+    "name": "alkhachatryan",
+    "url": "https://github.com/alkhachatryan"
+  },
+  "metadata": {
+    "description": "later — reminders for your AI coding agent"
+  },
   "plugins": [
     {
       "name": "later",
       "source": "./",
-      "description": "Follow-ups and agent reminders: \"check X in 10 days\", surfaced when you next open the agent. One journal per project."
+      "description": "Reminders for your AI coding agent. Say \"remind me in 10 days to check the campaign\" and your agent reminds you first thing that day. One journal per project, no tokens when nothing is due."
     }
   ]
 }
