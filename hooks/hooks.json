@@ -1,0 +1,16 @@
+{
+  "description": "later: show due follow-ups at session start; daily re-check and related-work nudges on each prompt. Silent when nothing is due.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/skills/later/scripts/later\" hook session-start" }]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/skills/later/scripts/later\" hook prompt" }]
+      }
+    ]
+  }
+}

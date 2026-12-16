@@ -1,0 +1,10 @@
+{
+  "name": "later",
+  "version": "0.1.0",
+  "description": "Follow-ups and agent reminders: tell your agent \"check X in 10 days\" and it reminds you when you next open it. One journal per project, zero tokens when nothing is due.",
+  "author": { "name": "alkhachatryan", "url": "https://github.com/alkhachatryan" },
+  "homepage": "https://github.com/alkhachatryan/later",
+  "repository": "https://github.com/alkhachatryan/later",
+  "license": "MIT",
+  "keywords": ["follow-ups", "followup", "reminders", "agent reminders", "remind me", "todo", "tickler", "journal", "hooks", "productivity"]
+}

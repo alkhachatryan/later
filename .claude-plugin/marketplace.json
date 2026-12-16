@@ -1,0 +1,12 @@
+{
+  "name": "later",
+  "owner": { "name": "alkhachatryan", "url": "https://github.com/alkhachatryan" },
+  "metadata": { "description": "later — follow-ups and agent reminders for Claude Code" },
+  "plugins": [
+    {
+      "name": "later",
+      "source": "./",
+      "description": "Follow-ups and agent reminders: \"check X in 10 days\", surfaced when you next open the agent. One journal per project."
+    }
+  ]
+}
