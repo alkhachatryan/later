@@ -3,6 +3,7 @@ name: later
 description: Follow-ups and agent reminders. Use when the user asks to remember, remind, follow up on, check back on, or revisit something at a later date ("remind me in 10 days to check the email campaign", "check index A next week before dropping it", "follow up on this after the deploy"), when they ask what follow-ups are pending or due, and when a later hook reports due items. Stores dated follow-ups in a small per-project journal, outside the agent's memory.
 argument-hint: "[what to do] [when, e.g. in 7 days | 2026-12-26 | monday]"
 license: MIT
+compatibility: Due items surface automatically via hooks in Claude Code and Codex; elsewhere run `later due` at session start.
 ---
 
 # later — follow-ups and agent reminders
@@ -51,7 +52,7 @@ sessions). Raise it **first**, before the user's request, briefly:
 
 > 📅 Due: #7 Check idx_jobs_old has 0 scans → drop it. Do it now, snooze, or mark done?
 
-- **Do it now**: do the work; once the user confirms it's finished, `later done <id>`.
+- **Do it now**: first re-check the current state (the follow-up was written days ago and things may have changed), then do the work; once the user confirms it's finished, `later done <id>`.
 - **Snooze**: `later snooze <id> <when>`. If an item has been snoozed before
   (status `snoozed`), ask whether it's still needed rather than snoozing again.
 - **Done**: only on the user's say-so. Never mark items done on your own.

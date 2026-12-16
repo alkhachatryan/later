@@ -37,11 +37,11 @@ A calendar reminder fires in the wrong place. Agent memory doesn’t know about 
 
 **Claude Code** (skill + hooks, recommended)
 
-```text
-/plugin marketplace add alkhachatryan/later
-/plugin install later@later
+```sh
+claude plugin install later --marketplace alkhachatryan/later
 ```
 
+Or inside Claude Code: `/plugin marketplace add alkhachatryan/later`, then `/plugin install later@later`.
 Restart Claude Code once so the hooks load. That’s it — just talk to it.
 
 <details>
@@ -138,6 +138,10 @@ later scan [dir]                             due counts for every project under 
 **I start the agent in a parent folder like `~/Projects`.** That folder gets its own journal. Other projects are never scanned unless you ask (`later scan`).
 
 **Two computers?** `later init --repo` and commit `.later/journal`, or point `LATER_JOURNAL` at a synced folder.
+
+**What do the hooks run? Does anything leave my machine?** Both hooks run one local shell script ([`scripts/later`](skills/later/scripts/later)) that reads your journal and prints due items. No network, no telemetry.
+
+**How is this different from `/schedule` or `/loop`?** Those run an agent on a timer. `later` waits for *you*: the reminder appears in the next session you open in that project, with the agent ready to act on it.
 
 **Dependencies?** None: POSIX `sh` + `awk`. Linux, macOS, Windows (Git Bash / WSL).
 
